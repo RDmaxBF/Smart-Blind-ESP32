@@ -84,24 +84,7 @@ The relay controls the connection between the battery and the water pump.
 - Embedded C/C++
 - GitHub
 
-## 8. Repository Structure
-
-```text
-Smart-Blind-ESP32/
-│
-├── src/
-│   └── SmartBlind.ino
-│
-├── hardware/
-│   └── wiring-diagram.png
-│
-├── docs/
-│   └── project-documentation.pdf
-│
-└── README.md
-```
-
-## 9. Project Applications
+## 8. Project Applications
 
 This project demonstrates the potential integration of embedded systems and environmental monitoring in smart curtain applications.
 
@@ -112,7 +95,7 @@ It also provides practical experience in:
 - Electronic hardware integration
 - Automation system development
 
-## 10. Author
+## 9. Author
 
 **Mohammad Angger Laksono**
 
