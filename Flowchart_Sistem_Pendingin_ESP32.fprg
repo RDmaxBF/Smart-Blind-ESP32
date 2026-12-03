@@ -1,0 +1,80 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="2.11">
+    <attributes>
+        <attribute name="name" value="Sistem Pendingin Otomatis ESP32"/>
+        <attribute name="authors" value=""/>
+        <attribute name="about" value="Representasi algoritma DHT11, mode otomatis/manual, dan kontrol pompa melalui Blynk. Input digunakan sebagai simulasi karena Flowgorithm tidak menjalankan perangkat keras atau callback Blynk."/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="suhu" type="Real" array="False" size=""/>
+            <declare name="modeOtomatis, statusPompa, sensorValid" type="Boolean" array="False" size=""/>
+            <declare name="perintahManual" type="Integer" array="False" size=""/>
+            <assign variable="modeOtomatis" expression="True"/>
+            <assign variable="statusPompa" expression="False"/>
+            <output expression="&quot;Inisialisasi Serial, Relay, DHT11, Wi-Fi, dan Blynk&quot;" newline="True"/>
+            <output expression="&quot;Atur relay ke kondisi MATI dan jadwalkan pembacaan tiap 2 detik&quot;" newline="True"/>
+            <while expression="True">
+                <output expression="&quot;=== Siklus sistem / BlynkTimer ===&quot;" newline="True"/>
+                <output expression="&quot;Masukkan status sensor (True jika pembacaan berhasil)&quot;" newline="True"/>
+                <input variable="sensorValid"/>
+                <if expression="sensorValid = False">
+                    <then>
+                        <output expression="&quot;Gagal membaca sensor DHT11. Lewati siklus ini.&quot;" newline="True"/>
+                    </then>
+                    <else>
+                        <output expression="&quot;Masukkan suhu hasil pembacaan DHT11 (derajat C)&quot;" newline="True"/>
+                        <input variable="suhu"/>
+                        <output expression="&quot;Kirim nilai suhu ke Blynk Virtual Pin V0&quot;" newline="True"/>
+                        <output expression="&quot;Masukkan mode dari V1: True = Otomatis, False = Manual&quot;" newline="True"/>
+                        <input variable="modeOtomatis"/>
+                        <if expression="modeOtomatis = True">
+                            <then>
+                                <if expression="suhu &gt;= 31.0">
+                                    <then>
+                                        <assign variable="statusPompa" expression="True"/>
+                                        <output expression="&quot;Suhu >= 31 C: Pompa NYALA; sinkronkan V2 = 1&quot;" newline="True"/>
+                                    </then>
+                                    <else>
+                                        <if expression="suhu &lt;= 30.0">
+                                            <then>
+                                                <assign variable="statusPompa" expression="False"/>
+                                                <output expression="&quot;Suhu <= 30 C: Pompa MATI; sinkronkan V2 = 0&quot;" newline="True"/>
+                                            </then>
+                                            <else>
+                                                <output expression="&quot;Suhu di antara 30 C dan 31 C: pertahankan status pompa&quot;" newline="True"/>
+                                            </else>
+                                        </if>
+                                    </else>
+                                </if>
+                            </then>
+                            <else>
+                                <output expression="&quot;Mode MANUAL: masukkan perintah V2 (1 = NYALA, 0 = MATI)&quot;" newline="True"/>
+                                <input variable="perintahManual"/>
+                                <if expression="perintahManual = 1">
+                                    <then>
+                                        <assign variable="statusPompa" expression="True"/>
+                                        <output expression="&quot;Pompa NYALA; sinkronkan V2 = 1&quot;" newline="True"/>
+                                    </then>
+                                    <else>
+                                        <assign variable="statusPompa" expression="False"/>
+                                        <output expression="&quot;Pompa MATI; sinkronkan V2 = 0&quot;" newline="True"/>
+                                    </else>
+                                </if>
+                            </else>
+                        </if>
+                    </else>
+                </if>
+                <if expression="statusPompa = True">
+                    <then>
+                        <output expression="&quot;Status akhir: POMPA NYALA&quot;" newline="True"/>
+                    </then>
+                    <else>
+                        <output expression="&quot;Status akhir: POMPA MATI&quot;" newline="True"/>
+                    </else>
+                </if>
+            </while>
+        </body>
+    </function>
+</flowgorithm>
